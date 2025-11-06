@@ -2,9 +2,10 @@ import { Request, Response } from "express";
 import { userService } from "./user.sevice";
 
 const createAdmin = async (req: Request, res: Response) => {
+
     try {
         //console.log(req.body);
-        const result = await userService.createAdmin(req.body);
+        const result = await userService.createAdmin(req);
         res.status(200).json({
             success: true,
             message: "Admin Created successfuly!",
