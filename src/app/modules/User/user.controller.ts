@@ -1,5 +1,8 @@
 import { Request, Response } from "express";
 import { userService } from "./user.sevice";
+import catchAsync from "../../../shared/catchAsync";
+import { userFilterableFields } from "./user.constant";
+import pick from "../../../shared/pick";
 
 const createAdmin = async (req: Request, res: Response) => {
 
@@ -21,6 +24,61 @@ const createAdmin = async (req: Request, res: Response) => {
     }
 };
 
+const createDoctor = catchAsync(async (req: Request, res: Response) => {
+    const result = await userService.createDoctor(req);
+    res.status(200).json({
+        success: true,
+        message: "Doctor Created successfuly!",
+        data: result
+    })
+});
+
+const createPatient = catchAsync(async (req: Request, res: Response) => {
+    const result = await userService.createPatient(req);
+    res.status(200).json({
+        success: true,
+        message: "Patient Created successfuly!",
+        data: result
+    })
+});
+
+const getAlldata = catchAsync(async (req: Request, res: Response) => {
+      const filters = pick(req.query, userFilterableFields);
+    const options = pick(req.query, ['limit', 'page', 'sortBy', 'sortOrder'])
+    const result = await userService.getAlldata( filters, options );
+    res.status(200).json({
+        success: true,
+        message: "Data fetched successfully!",
+        data: result
+    })
+});
+
+const changeProfileStatu = catchAsync(async (req: Request, res: Response) => {
+    const {id}= req.params;
+    const result = await userService.chnageProfileStatus(id, req.body)
+    res.status(200).json({
+        success: true,
+        message: "Change profile Status successfully!",
+        data: result
+    })
+});
+
+const getMyProfile = catchAsync(async (req: Request & { user:any }, res: Response)=>{
+ 
+    const result = await userService.getMyProfile(req.user)
+    res.status(200).json({
+        success:true,
+        message:"Get My all Profile Information",
+        data: result
+    })
+})
+
+
 export const userController = {
-    createAdmin
+    createAdmin,
+    createDoctor,
+    getAlldata,
+    createPatient,
+    changeProfileStatu,
+    getMyProfile
 }
