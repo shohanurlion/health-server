@@ -3,6 +3,7 @@ import { userService } from "./user.sevice";
 import catchAsync from "../../../shared/catchAsync";
 import { userFilterableFields } from "./user.constant";
 import pick from "../../../shared/pick";
+import { IAuthUser } from "../../interfaces/usertype";
 
 const createAdmin = async (req: Request, res: Response) => {
 
@@ -71,6 +72,15 @@ const getMyProfile = catchAsync(async (req: Request & { user:any }, res: Respons
         message:"Get My all Profile Information",
         data: result
     })
+});
+const updateProfile = catchAsync(async (req: Request & { user?: IAuthUser }, res: Response)=>{
+const user = req.user
+const result = await userService.updateprofile(user as IAuthUser, req);
+res.status(200).json({
+    success:true,
+    message:"Profile Update Successfulliy",
+    data:result
+})
 })
 
 
@@ -80,5 +90,6 @@ export const userController = {
     getAlldata,
     createPatient,
     changeProfileStatu,
-    getMyProfile
+    getMyProfile,
+    updateProfile
 }

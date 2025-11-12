@@ -1,3 +1,4 @@
+import { NextFunction } from 'express';
 import express, { NextFunction, Request, Response } from 'express';
 import { userController } from './user.controller';
 import auth from '../../Middlewares/auth';
@@ -13,6 +14,16 @@ router.get("/",
    auth(UserRole.SUPER_ADMIN, UserRole.ADMIN),
     userController.getAlldata
   );
+
+router.patch("/update-myprofile",
+  auth(UserRole.ADMIN, UserRole.DOCTOR, UserRole.PATIENT, UserRole.SUPER_ADMIN),
+  fileUploader.upload.single('file'),
+  (req:Request, res:Response, next:NextFunction)=>{
+  req.body = JSON.parse(req.body.data)
+  return userController.updateProfile(req, res, next)
+  }
+  
+  )
 
 router.get("/me",
   auth(UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DOCTOR, UserRole.PATIENT),

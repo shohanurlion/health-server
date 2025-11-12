@@ -6,7 +6,8 @@ import { IFile } from "../../interfaces/file";
 import { paginationHelper } from "../../../helpars/paginationHelper";
 import { userSearchAbleFields } from "./user.constant";
 import { IPaginationOptions } from "../../interfaces/pagination";
-import { Request } from "express";
+import { Request, Response } from "express";
+import { IAuthUser } from "../../interfaces/usertype";
 
 const createAdmin = async (req: any) => {
     const file = req.file;
@@ -38,7 +39,6 @@ const createAdmin = async (req: any) => {
 };
 
 const createDoctor = async (req:any) => {
- 
     const file = req.file as IFile;
 
     if (file) {
@@ -216,13 +216,13 @@ const getMyProfile = async (user: any) =>{
         }
     })
  }else if (userInfo.role === UserRole.PATIENT){
-       profileInfo = await prisma.admin.findUnique({
+       profileInfo = await prisma.patient.findUnique({
         where:{
             email:userInfo.email
         }
     })
  }else if(userInfo.role === UserRole.SUPER_ADMIN){
-   profileInfo = await prisma.admin.findUnique({
+   profileInfo = await prisma.doctor.findUnique({
         where:{
             email:userInfo.email
         }
@@ -230,6 +230,52 @@ const getMyProfile = async (user: any) =>{
  };
 
  return {...userInfo, ...profileInfo}
+};
+
+const updateprofile = async(user:IAuthUser, req:Request)=>{
+    const userInfo = await prisma.user.findFirstOrThrow({
+        where:{
+            email:user?.email,
+             status: UserStatus.ACTIVE
+        }
+    });
+const file = req.file as IFile;
+   if (file) {
+        const uploadToCloudinary = await fileUploader.uploadToCloudinary(file);
+        req.body.profilePhoto = uploadToCloudinary?.secure_url;
+    };
+
+let profileUpdate;
+if(userInfo.role === UserRole.ADMIN){
+ profileUpdate = await prisma.admin.update({
+    where:{
+        email:userInfo.email
+    },
+    data:req.body
+ })
+}else if(userInfo.role === UserRole.SUPER_ADMIN){
+profileUpdate = await prisma.admin.update({
+    where:{
+        email:userInfo.email
+    },
+    data:req.body
+})
+}else if(userInfo.role === UserRole.DOCTOR){
+profileUpdate = await prisma.doctor.update({
+    where:{
+        email: userInfo.email
+    },
+    data:req.body
+})
+}else if(userInfo.role === UserRole.PATIENT){
+profileUpdate = await prisma.patient.update({
+    where:{
+        email: userInfo.email
+    },
+    data:req.body
+})
+}
+return { ...profileUpdate};
 }
 
 
@@ -239,5 +285,6 @@ export const userService = {
     getAlldata,
     createPatient,
     chnageProfileStatus,
-    getMyProfile
+    getMyProfile,
+    updateprofile
 }
