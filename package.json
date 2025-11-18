@@ -24,6 +24,7 @@
   },
   "dependencies": {
     "@prisma/client": "^6.19.0",
+    "axios": "^1.13.2",
     "bcrypt": "^5.1.1",
     "cloudinary": "^2.8.0",
     "cookie-parser": "^1.4.7",
@@ -34,7 +35,9 @@
     "http-status": "^2.1.0",
     "jsonwebtoken": "^9.0.2",
     "multer": "^2.0.2",
+    "nanoid": "^5.1.6",
     "nodemailer": "^7.0.10",
+    "sslcommerz-lts": "^1.2.0",
     "zod": "^4.1.12"
   }
 }
